@@ -39,7 +39,7 @@ Here is my current language solve list.
 | **Language** | **Solves** |
 | ------------ | ---------- |
 | ASM          | 1          |
-| Bash         | 6          |
+| Bash         | 7          |
 | C            | 31         |
 | Python       | 113        |
 
