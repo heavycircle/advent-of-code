@@ -9,11 +9,18 @@ description = "Advent of Code CLI Tool"
 authors = [{ name = "heavycircle" }]
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["bs4>=0.0.2", "requests>=2.30", "typer>=0.20.0"]
+dependencies = ["beautifulsoup4>=4.12", "requests>=2.30", "rich>=13", "typer>=0.20.0"]
 
-[project.optional-dependencies]
-dev = ["networkx>=3.4.2", "numpy>=2.2.6", "z3-solver>=4.15.4.0"]
+[dependency-groups]
+solve = [
+    "networkx>=3.4.2",
+    "numpy>=2.2.6",
+    "portion>=2.6.3",
+    "scikit-spatial>=11.0.0",
+    "z3-solver>=4.15.4.0",
+]
 lint = ["codespell>=2.4.1", "mypy>=1.19.1", "pylint>=4.0.4", "ruff>=0.13.2"]
+dev = [{ include-group = "solve" }, { include-group = "lint" }]
 
 [project.scripts]
 aoc = "advent_of_code.cli.main:main"

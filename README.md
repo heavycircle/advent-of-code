@@ -43,14 +43,14 @@ Here is my current language solve list.
 | C            | 30         |
 | Python       | 112        |
 
-> _This table is automatically updated using the `aoc` CLI. Sometimes it can be off if a file was accidentally introduced but not fully complete._
+> _This table is automatically updated using the `aoc` CLI._
 
 Here's a little more about the languages I use:
 
-- **ASM**: x86_64 NASM compiled with Makefile. `glibc` is not used at all - syscalls only!
-- **Bash**: Bash v5.2. Not necessarily POSIX compliant. To the greatest extent possible, only using shell built-ins. A future task will be ridding the `aoc` scripts as well.
+- **ASM**: x86_64 NASM compiled with Makefile. Using only syscalls, no `glibc`.
+- **Bash**: Bash v5.2. Not necessarily POSIX compliant. _Mostly_ using only shell built-ins.
 - **C**: C99 using `gcc`/`clang`. 2026 is using [Dionysus](https://github.com/heavycircle/dionysus) to pilot testing.
-- **Python**: My speed language I use on challenge day. The only non-default libraries I use (so far) are `numpy` and `networkx`.
+- **Python**: My speed language I use on challenge day. The list of non-default libraries can be found in the `solve` dependency-group inside [`pyproject.toml`](./pyproject.toml).
 
 # Challenge Calendars
 
