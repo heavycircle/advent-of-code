@@ -17,6 +17,42 @@ from advent_of_code.core.utils import START_YEAR, days_in_year, validate_date
 app = typer.Typer()
 
 
+def get_challenge_dir(year: int, day: int) -> Path:
+    """Path of a challenge's folder in the repo.
+
+    Args:
+        year (int): The year of the challenge.
+        day (int): The day of the challenge.
+
+    Returns:
+        Path: The challenge folder.
+
+    """
+    return Path("challenges") / f"{year:04}" / f"day-{day:02}"
+
+
+def link_inputs(year: int, day: int) -> None:
+    """Symlink a challenge folder's real.txt and test.txt to the cache, keeping hand-made files.
+
+    Args:
+        year (int): The year of the challenge.
+        day (int): The day of the challenge.
+
+    """
+    for file in ("real.txt", "test.txt"):
+        source_file = get_cache_path(year, day, file)
+        source_file.parent.mkdir(parents=True, exist_ok=True)
+        source_file.touch(exist_ok=True)
+
+        link_path = get_challenge_dir(year, day) / file
+        if link_path.is_symlink():
+            link_path.unlink()
+        elif link_path.exists():
+            ui.out_warning(f"Keeping existing {link_path}")
+            continue
+        os.symlink(source_file, link_path)
+
+
 @app.command()
 def init(year: int, day: int, lang: str = "py") -> None:
     """Make a new project directory.
@@ -33,21 +69,9 @@ def init(year: int, day: int, lang: str = "py") -> None:
     fetch(year, day)
 
     ui.out_info("Making Directories...")
-    challenge_dir = Path("challenges") / f"{year:04}" / f"day-{day:02}"
+    challenge_dir = get_challenge_dir(year, day)
     challenge_dir.mkdir(parents=True, exist_ok=True)
-
-    for file in ("real.txt", "test.txt"):
-        source_file = get_cache_path(year, day, file)
-        source_file.parent.mkdir(parents=True, exist_ok=True)
-        source_file.touch(exist_ok=True)
-
-        link_path = challenge_dir / file
-        if link_path.is_symlink():
-            link_path.unlink()
-        elif link_path.exists():
-            ui.out_warning(f"Keeping existing {link_path}")
-            continue
-        os.symlink(source_file, link_path)
+    link_inputs(year, day)
 
     template_dir = Path("templates") / lang
     if template_dir.is_dir():
@@ -77,7 +101,7 @@ def fetch_inputs(
     day: int | None = typer.Argument(None, help="Single day to fetch."),
     all_years: bool = typer.Option(False, "--all", "-a", help="Fetch every unlocked day of every year."),
 ) -> None:
-    """Cache real and test inputs without creating challenge directories.
+    """Cache real and test inputs, and link them into challenge folders that already exist.
 
     Args:
         year (int | None): Year to fetch.
@@ -92,21 +116,21 @@ def fetch_inputs(
         raise AdventError("Give a YEAR (and optional DAY), or --all")
 
     if year is not None and day is not None:
-        fetch(year, day)
-        return
+        dates = [(year, day)]
+        uncached = dates
+    else:
+        years = range(START_YEAR, dt.date.today().year + 1) if year is None else [year]
+        dates = [(y, d) for y in years for d in range(1, days_in_year(y) + 1) if validate_date(y, d)]
+        uncached = [(y, d) for y, d in dates if not (is_cached(y, d, "real.txt") and is_cached(y, d, "test.txt"))]
+        ui.out_info(f"Fetching {len(uncached)} uncached day(s)...")
 
-    years = range(START_YEAR, dt.date.today().year + 1) if year is None else [year]
-    dates = [
-        (y, d)
-        for y in years
-        for d in range(1, days_in_year(y) + 1)
-        if validate_date(y, d) and not (is_cached(y, d, "real.txt") and is_cached(y, d, "test.txt"))
-    ]
-
-    ui.out_info(f"Fetching {len(dates)} uncached day(s)...")
-    for y, d in dates:
+    for y, d in uncached:
         fetch(y, d)
-    ui.out_success("Done")
+
+    linked = [(y, d) for y, d in dates if get_challenge_dir(y, d).is_dir()]
+    for y, d in linked:
+        link_inputs(y, d)
+    ui.out_success(f"Linked inputs into {len(linked)} challenge folder(s)")
 
 
 @app.command()
