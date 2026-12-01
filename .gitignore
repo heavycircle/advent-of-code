@@ -11,13 +11,17 @@ build/
 # Virtual Environment
 .venv/
 venv/
+.env*
+!.env.example
 
 # Input files
-/.cache
+.cache/
 *.txt
 
 # Build Files
+build/
 main
+compile_commands.json
 
 # OS Files
 .DS_Store

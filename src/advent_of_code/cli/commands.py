@@ -47,18 +47,26 @@ def init(year: int, day: int, lang: str = "py") -> None:
             link_path.unlink()
         os.symlink(source_file, link_path)
 
-    template_dir = Path("templates")
-    if template_dir.exists() and template_dir.is_dir():
-        challenge_file = template_dir / f"main.{lang}"
-        template_file = template_dir / f"main.{lang}"
-        if not template_file.exists():
-            ui.out_warning("No template file!")
-            challenge_file.touch()
-        else:
-            shutil.copy(template_file, challenge_file)
+    template_dir = Path("templates") / lang
+    if template_dir.is_dir():
+        for template_file in template_dir.iterdir():
+            challenge_file = challenge_dir / template_file.name
+            if not challenge_file.exists():
+                shutil.copy(template_file, challenge_file)
+        return
 
-        st = os.stat(challenge_file)
-        os.chmod(challenge_file, st.st_mode | stat.S_IEXEC)
+    challenge_file = challenge_dir / f"main.{lang}"
+    if challenge_file.exists():
+        return
+    template_file = Path("templates") / f"main.{lang}"
+    if template_file.exists():
+        shutil.copy(template_file, challenge_file)
+    else:
+        ui.out_warning("No template file!")
+        challenge_file.touch()
+
+    st = os.stat(challenge_file)
+    os.chmod(challenge_file, st.st_mode | stat.S_IEXEC)
 
 
 @app.command()
@@ -70,7 +78,12 @@ def run(year: int, day: int, lang: str = "py") -> None:
 
 
 @app.command()
-def readme() -> None:
-    """Update the README with the number of solves."""
+def readme(check: bool = typer.Option(False, "--check", help="Fail if the README is out of date.")) -> None:
+    """Update the README solve counts and calendars.
 
-    update_readme()
+    Args:
+        check (bool): Fail if the README is out of date instead of writing it.
+
+    """
+
+    update_readme(check)
