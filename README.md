@@ -40,8 +40,8 @@ Here is my current language solve list.
 | ------------ | ---------- |
 | ASM          | 1          |
 | Bash         | 6          |
-| C            | 30         |
-| Python       | 112        |
+| C            | 31         |
+| Python       | 113        |
 
 > _This table is automatically updated using the `aoc` CLI._
 
@@ -60,12 +60,12 @@ These calendars indicate solves in _at least one_ language.
 <tr>
 <td valign="top">
 
-### 2026 Challenges (0/24)
+### 2026 Challenges (2/24)
 
-| M   | T   | W   | R   | F   | S   | U   |
-| --- | --- | --- | --- | --- | --- | --- |
-|     |     |     |     |     |     |     |
-|     |     |     |     |     |     |     |
+| M   | T       | W   | R   | F   | S   | U   |
+| --- | ------- | --- | --- | --- | --- | --- |
+|     | :star2: |     |     |     |     |     |
+|     |         |     |     |     |     |     |
 
 </td>
 <td valign="top">
