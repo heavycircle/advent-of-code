@@ -10,7 +10,9 @@ min3() {
 part-one() {
     local sum=0
 
-    while IFS='x' read -r l w h; do
+    for line in "${LINES[@]}"; do
+        IFS='x' read -r l w h <<<"$line"
+
         # Get the faces
         local x=$((l * w))
         local y=$((l * h))
@@ -22,7 +24,7 @@ part-one() {
         # Get area
         local area=$((2 * (x + y + z) + m))
         ((sum += area))
-    done <<<"$DATA"
+    done
 
     echo "$sum"
 }
@@ -30,7 +32,9 @@ part-one() {
 part-two() {
     local sum=0
 
-    while IFS='x' read -r l w h; do
+    for line in "${LINES[@]}"; do
+        IFS='x' read -r l w h <<<"$line"
+
         # Sort the list
         read -r -a sorted <<<"$(printf '%s\n' "$l" "$w" "$h" | sort -n | tr '\n' ' ')"
 
@@ -42,13 +46,14 @@ part-two() {
         local area=$((base + ribbon))
         ((sum += area))
 
-    done <<<"$DATA"
+    done
 
     echo "$sum"
 }
 
 main() {
-    declare -g DATA=$(get-data 2015 2)
+    declare -ga LINES
+    mapfile -t LINES
 
     part-one
     part-two

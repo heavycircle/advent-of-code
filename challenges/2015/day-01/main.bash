@@ -35,7 +35,8 @@ part-two() {
 }
 
 main() {
-    declare -g data=$(get-data 2015 1)
+    declare -g data
+    read -r data
 
     part-one
     part-two

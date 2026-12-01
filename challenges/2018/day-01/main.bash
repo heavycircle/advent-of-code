@@ -2,9 +2,9 @@
 
 part-one() {
     local sum=0
-    while read -r line; do
+    for line in "${LINES[@]}"; do
         ((sum += line))
-    done <<<"$DATA"
+    done
 
     echo "ONE: $sum"
 }
@@ -14,7 +14,7 @@ part-two() {
     local -A seen
 
     while true; do
-        while read -r line; do
+        for line in "${LINES[@]}"; do
             ((sum += line))
 
             # Check if we've been here before
@@ -25,13 +25,13 @@ part-two() {
 
             # Add to the list
             seen[$sum]=1
-        done <<<"$DATA"
+        done
     done
 }
 
 main() {
-    declare -g DATA
-    DATA=$(get-data 2018 1)
+    declare -ga LINES
+    mapfile -t LINES
 
     part-one
     part-two

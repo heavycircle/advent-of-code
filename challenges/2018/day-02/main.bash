@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
+#!/usr/bin/env bash
 
 part-one() {
     local twos=0 threes=0
     # Read the lines
-    while read -r line; do
+    for line in "${LINES[@]}"; do
         # Make the hashmap
         local -A counts=()
         for ((i = 0; i < "${#line}"; ++i)); do
@@ -21,20 +21,18 @@ part-one() {
         # Aggregate counts
         ((twos += two))
         ((threes += three))
-    done <<<"$DATA"
+    done
 
     echo "ONE: $((twos * threes))"
 }
 
 part-two() {
-    # The standard to check against
-    local i=0
-    while read -r std; do
+    # Compare each pair of IDs once
+    for ((i = 0; i < ${#LINES[@]}; ++i)); do
+        local std="${LINES[i]}"
 
-        # The list to check
-        local j=0
-        while read -r chk; do
-            ((i == j)) && continue
+        for ((j = i + 1; j < ${#LINES[@]}; ++j)); do
+            local chk="${LINES[j]}"
 
             # Check for off by one
             local good=1 flag=-1
@@ -49,21 +47,17 @@ part-two() {
                 fi
             done
 
-            ((++j))
-
             # Found an off by one
             ((good == 1)) || continue
             echo "TWO: ${std:0:flag}${std:flag+1}"
             return 0
-        done <<<"$DATA"
-
-        ((++i))
-    done <<<"$DATA"
+        done
+    done
 }
 
 main() {
-    declare -g DATA
-    DATA=$(get-data 2018 2)
+    declare -ga LINES
+    mapfile -t LINES
 
     part-one
     part-two

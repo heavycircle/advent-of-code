@@ -2,6 +2,11 @@
 
 set -eu
 
+debug() {
+    [[ ${DEBUG:-0} == 1 ]] || return 0
+    echo "[+] $1" >&2
+}
+
 runner() {
     local data="$1"
     local times="$2"
@@ -21,7 +26,8 @@ runner() {
 }
 
 main() {
-    local data=$(get-data 2015 4)
+    local data
+    read -r data
 
     runner "$data" 5
     runner "$data" 6

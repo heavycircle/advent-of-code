@@ -12,7 +12,7 @@ find-matches() {
 
     # Read each file
     local sum=0
-    while read -r line; do
+    for line in "${LINES[@]}"; do
         local first="" last="" total
 
         # Get our match
@@ -45,7 +45,7 @@ find-matches() {
         total="${maps[$first]}${maps[$last]}"
         ((sum += total))
 
-    done <<<"$DATA"
+    done
 
     echo "$sum"
 }
@@ -69,8 +69,8 @@ part-two() {
 }
 
 main() {
-    declare -g DATA
-    DATA=$(get-data 2023 1)
+    declare -ga LINES
+    mapfile -t LINES
 
     part-one
     part-two
