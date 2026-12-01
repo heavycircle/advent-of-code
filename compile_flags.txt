@@ -1,0 +1,6 @@
+-xc
+-Ilib
+-std=c99
+-D_GNU_SOURCE
+-Wall
+-Wextra

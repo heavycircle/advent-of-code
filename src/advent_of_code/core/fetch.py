@@ -7,7 +7,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from advent_of_code.api import AdventApiError, ui
-from advent_of_code.core.utils import get_token, safe_request
+from advent_of_code.core.utils import get_token, safe_request, validate_date
 
 
 CACHE_ROOT = Path.home() / ".cache" / "advent-of-code" / "challenges"
@@ -29,6 +29,22 @@ def get_cache_path(year: int, day: int, filename: str) -> Path:
     return CACHE_ROOT / f"{year:04}" / f"day-{day:02}" / filename
 
 
+def is_cached(year: int, day: int, filename: str) -> bool:
+    """Whether a non-empty cache file exists (an empty one is a failed fetch).
+
+    Args:
+        year (int): The year of the challenge.
+        day (int): The day of the challenge.
+        filename (str): The name of the cache file.
+
+    Returns:
+        bool: True if the file exists and has content.
+
+    """
+    fp = get_cache_path(year, day, filename)
+    return fp.is_file() and fp.stat().st_size > 0
+
+
 def fetch_real(year: int, day: int) -> None:
     """Fetch the real input from the AoC API.
 
@@ -38,7 +54,7 @@ def fetch_real(year: int, day: int) -> None:
 
     """
     fp = get_cache_path(year, day, "real.txt")
-    if fp.is_file():
+    if is_cached(year, day, "real.txt"):
         ui.out_warning(f"Real input for Day {day} already cached.")
         return
 
@@ -70,7 +86,7 @@ def fetch_test(year: int, day: int) -> None:
 
     """
     fp = get_cache_path(year, day, "test.txt")
-    if fp.is_file():
+    if is_cached(year, day, "test.txt"):
         ui.out_warning(f"Test input for Day {day} already cached.")
         return
 
@@ -97,9 +113,19 @@ def fetch(year: int, day: int) -> None:
         year (int): The year of the challenge.
         day (int): The day of the challenge.
 
+    Raises:
+        AdventApiError: The puzzle doesn't exist or hasn't unlocked yet.
+
     """
+    if not validate_date(year, day):
+        raise AdventApiError(f"{year} Day {day} doesn't exist or hasn't unlocked yet.")
+
     fetch_real(year, day)
-    fetch_test(year, day)
+    # The example scrape is best-effort: some pages have no example, or it isn't the first code block.
+    try:
+        fetch_test(year, day)
+    except AdventApiError as e:
+        ui.out_warning(f"No test input for {year} Day {day}: {e}")
 
 
-__all__ = ["fetch"]
+__all__ = ["fetch", "get_cache_path", "is_cached"]

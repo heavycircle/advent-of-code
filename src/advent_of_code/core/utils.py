@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import time
 from typing import Any
 
 import requests
@@ -15,6 +16,11 @@ LONG_DAYS = 25
 FIRST_SHORT_YEAR = 2025
 SHORT_DAYS = 12
 
+# Bulk fetches must stay polite to adventofcode.com: space out every request.
+REQUEST_INTERVAL = 2.0
+REQUEST_TIMEOUT = 30
+_last_request = 0.0
+
 
 def get_token() -> str:
     """Get the token from the environment"""
@@ -24,19 +30,34 @@ def get_token() -> str:
     return token
 
 
+def days_in_year(year: int) -> int:
+    """Number of puzzle days in a year (25 through 2024, 12 after).
+
+    Args:
+        year (int): The challenge year.
+
+    Returns:
+        int: The number of puzzle days.
+
+    """
+    return LONG_DAYS if year <= LAST_LONG_YEAR else SHORT_DAYS
+
+
 def validate_date(year: int, day: int) -> bool:
-    """Validate we can get a file with this date"""
+    """Validate the puzzle exists and has unlocked (midnight EST).
 
-    # Basic sanity checking
-    if year < START_YEAR:
+    Args:
+        year (int): The challenge year.
+        day (int): The challenge day.
+
+    Returns:
+        bool: True if the puzzle can be fetched.
+
+    """
+    if year < START_YEAR or not 1 <= day <= days_in_year(year):
         return False
-    if START_YEAR <= year <= LAST_LONG_YEAR and 1 <= day <= LONG_DAYS:
-        return True
-
-    # Current day - Ensure it's after midnight
     est = dt.timezone(dt.timedelta(hours=-5))
-    delta = dt.datetime(year, 12, day, tzinfo=est) - dt.datetime.now(tz=est)
-    return delta < dt.timedelta(seconds=0)
+    return dt.datetime.now(tz=est) >= dt.datetime(year, 12, day, tzinfo=est)
 
 
 def safe_request(method: str, url: str, check: bool = True, **kwargs: Any) -> requests.Response:
@@ -55,6 +76,13 @@ def safe_request(method: str, url: str, check: bool = True, **kwargs: Any) -> re
         AdventApiError: Network error occurs or a bad status code.
 
     """
+    global _last_request
+    wait = _last_request + REQUEST_INTERVAL - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last_request = time.monotonic()
+    kwargs.setdefault("timeout", REQUEST_TIMEOUT)
+
     try:
         ui.out_debug(f"Sending {method.upper()} request to {url} . . .")
         response = requests.request(method, url, **kwargs)

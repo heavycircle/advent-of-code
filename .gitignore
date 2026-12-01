@@ -17,6 +17,7 @@ venv/
 # Input files
 .cache/
 *.txt
+!compile_flags.txt
 
 # Build Files
 build/

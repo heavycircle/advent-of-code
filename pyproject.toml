@@ -27,6 +27,9 @@ solve = [
 lint = ["codespell>=2.4.1", "mypy>=1.19.1", "pylint>=4.0.4", "ruff>=0.13.2"]
 dev = [{ include-group = "solve" }, { include-group = "lint" }]
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/advent_of_code", "src/aoclib"]
+
 [project.scripts]
 aoc = "advent_of_code.cli.main:main"
 
