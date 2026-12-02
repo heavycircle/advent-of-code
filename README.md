@@ -41,7 +41,7 @@ Here is my current language solve list.
 | ASM          | 1          |
 | Bash         | 7          |
 | C            | 31         |
-| Python       | 113        |
+| Python       | 114        |
 
 > _This table is automatically updated using the `aoc` CLI._
 
@@ -60,12 +60,12 @@ These calendars indicate solves in _at least one_ language.
 <tr>
 <td valign="top">
 
-### 2026 Challenges (2/24)
+### 2026 Challenges (4/24)
 
-| M   | T       | W   | R   | F   | S   | U   |
-| --- | ------- | --- | --- | --- | --- | --- |
-|     | :star2: |     |     |     |     |     |
-|     |         |     |     |     |     |     |
+| M   | T       | W       | R   | F   | S   | U   |
+| --- | ------- | ------- | --- | --- | --- | --- |
+|     | :star2: | :star2: |     |     |     |     |
+|     |         |         |     |     |     |     |
 
 </td>
 <td valign="top">
