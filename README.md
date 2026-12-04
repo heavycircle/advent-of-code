@@ -40,7 +40,7 @@ Here is my current language solve list.
 | ------------ | ---------- |
 | ASM          | 1          |
 | Bash         | 7          |
-| C            | 32         |
+| C            | 33         |
 | Python       | 115        |
 
 > _This table is automatically updated using the `aoc` CLI._
